@@ -523,17 +523,16 @@
 
 <script>
 /* ---------------------------------------------------------------
-   SETTINGS: fill these in before sharing the link.
-   endpoint  – where submissions are sent (e.g. a Formspree form URL
-               "https://formspree.io/f/xxxxxxx", or Web3Forms
-               "https://api.web3forms.com/submit").
-   accessKey – only needed for Web3Forms (its public access key).
+   SETTINGS
+   endpoint  – completed forms are emailed, laid out as a table, via
+               FormSubmit (formsubmit.co) to the address at the end.
+               After activating, FormSubmit gives a random alias: swap
+               it in for the email address to keep the address private.
    termsUrl  – link to Ukay Energy's Terms and Conditions of Sale.
    termsVersion – version label recorded with each acceptance.
    --------------------------------------------------------------- */
 const SETTINGS = {
-  endpoint: "",
-  accessKey: "",
+  endpoint: "https://formsubmit.co/ajax/marketing@alexanderknight.co.uk",
   termsUrl: "",
   termsVersion: ""
 };
@@ -711,15 +710,15 @@ const SETTINGS = {
     const btn = $('#submitBtn'); btn.disabled = true; btn.classList.add('loading'); $('.txt', btn).textContent = 'Sending…';
     try {
       if (SETTINGS.endpoint) {
-        const payload = Object.assign({}, flat, {
-          subject: `New heating oil order ${ref}: ${data.full_name}`,
-          _subject: `New heating oil order ${ref}: ${data.full_name}`,
-          from_name: 'Ukay Energy order form',
-          _replyto: data.email, replyto: data.email
-        });
-        if (SETTINGS.accessKey) payload.access_key = SETTINGS.accessKey;
+        const payload = Object.assign({
+          _subject: `New Ukay Energy heating oil order ${ref}: ${data.full_name}`,
+          _template: 'table',
+          _captcha: 'false',
+          _replyto: data.email
+        }, flat);
         const res = await fetch(SETTINGS.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(payload) });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const reply = await res.json().catch(() => ({}));
+        if (!res.ok || String(reply.success) === 'false') throw new Error(reply.message || 'HTTP ' + res.status);
       } else {
         console.info('Preview mode – this would be sent:', flat);
         await new Promise(r => setTimeout(r, 600));
