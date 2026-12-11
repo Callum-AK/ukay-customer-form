@@ -327,17 +327,9 @@
         <p class="error-msg">Please choose a product.</p>
       </fieldset>
 
-      <fieldset class="field c6" data-required>
-        <legend>Order type<span class="req">*</span></legend>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="order_type" value="Set quantity"><span>Set quantity</span></label>
-          <label class="choice"><input type="radio" name="order_type" value="Fill tank"><span>Fill my tank</span></label>
-        </div>
-        <p class="error-msg">Please choose an order type.</p>
-      </fieldset>
-      <div class="field c3 reveal" id="qtyBox" hidden>
+      <div class="field c3">
         <label for="quantity_litres">Quantity<span class="req">*</span></label>
-        <div class="unit"><input type="number" id="quantity_litres" name="quantity_litres" min="1" step="1" inputmode="numeric"><span>litres</span></div>
+        <div class="unit"><input type="number" id="quantity_litres" name="quantity_litres" min="1" step="1" inputmode="numeric" required><span>litres</span></div>
         <p class="error-msg">Please enter how many litres you need.</p>
       </div>
 
@@ -477,7 +469,7 @@
       <label class="tick field"><input type="checkbox" name="decl_domestic" value="Confirmed"><span>I confirm that the fuel is being purchased for domestic heating use.</span></label>
       <label class="tick field"><input type="checkbox" name="decl_delivery" value="Confirmed"><span>I confirm that the delivery information provided is correct and that the tank has sufficient capacity to safely receive the requested quantity.</span></label>
       <label class="tick field"><input type="checkbox" name="decl_terms" value="Confirmed"><span>I confirm that I have been provided with, have read and agree to the <a id="termsLink" href="#" target="_blank" rel="noopener">Ukay Energy Terms and Conditions of Sale</a> applicable to this order.</span></label>
-      <label class="tick field"><input type="checkbox" name="decl_price" value="Confirmed"><span>I confirm that I agree to the order details and total price (or agreed pricing basis for a fill-tank order).</span></label>
+      <label class="tick field"><input type="checkbox" name="decl_price" value="Confirmed"><span>I confirm that I agree to the order details and total price.</span></label>
       <p class="error-msg" id="declError" style="margin-top:10px">Please tick all four statements to continue.</p>
     </div>
 
@@ -563,7 +555,6 @@ const SETTINGS = {
   form.addEventListener('change', e => {
     const n = e.target.name;
     if (n === 'billing_different') toggle($('#billingBox'), e.target.checked);
-    if (n === 'order_type') toggle($('#qtyBox'), radioVal('order_type') === 'Set quantity');
     if (n === 'locked_gates') toggle($('#gateBox'), radioVal('locked_gates') === 'Yes');
     if (n === 'full_name' && !$('#signature').value) {/* leave signature for the customer to type */}
     const f = e.target.closest('.field, [data-required-group]');
@@ -639,7 +630,7 @@ const SETTINGS = {
   const labelFor = {
     customer_type: 'Customer type', full_name: 'Full name', telephone: 'Telephone', alt_telephone: 'Alternative number', email: 'Email',
     delivery_address: 'Delivery address', billing_address: 'Billing address',
-    product: 'Product', order_type: 'Order type', quantity_litres: 'Quantity (litres)', tank_capacity: 'Tank capacity (litres)',
+    product: 'Product', quantity_litres: 'Quantity (litres)', tank_capacity: 'Tank capacity (litres)',
     current_level: 'Current tank level', delivery_date: 'Required delivery date', priority: 'Delivery priority',
     tank_location: 'Tank location', tanker: 'Tanker size', hose_length: 'Hose length (metres)', restricted_access: 'Restricted vehicle access',
     locked_gates: 'Locked gates / access codes', gate_details: 'Gate / access details', call_before: 'Call before delivery',
@@ -650,7 +641,7 @@ const SETTINGS = {
   };
   const groups = [
     ['1. Customer details', ['customer_type', 'full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
-    ['2. Fuel and delivery', ['product', 'order_type', 'quantity_litres', 'tank_capacity', 'current_level', 'delivery_date', 'priority']],
+    ['2. Fuel and delivery', ['product', 'quantity_litres', 'tank_capacity', 'current_level', 'delivery_date', 'priority']],
     ['3. Tank access and instructions', ['tank_location', 'tanker', 'hose_length', 'restricted_access', 'locked_gates', 'gate_details', 'call_before', 'must_be_present', 'instructions']],
     ['4. Payment', ['payment_method']],
     ['5. Declaration and acceptance', ['decl_domestic', 'decl_delivery', 'decl_terms', 'decl_price', 'signature', 'acceptance_method', 'accepted_at', 'terms_version']]
@@ -663,7 +654,6 @@ const SETTINGS = {
     d.del_postcode = (d.del_postcode || '').toUpperCase().replace(/\s+/g, ' ');
     d.delivery_address = [d.del_line1, d.del_line2, d.del_town, d.del_county, d.del_postcode].filter(Boolean).join('\n');
     if (!d.billing_different) d.billing_address = 'Same as delivery address';
-    if (d.order_type === 'Fill tank') delete d.quantity_litres;
     if (d.locked_gates !== 'Yes') delete d.gate_details;
     if (d.delivery_date) d.delivery_date = ukDate(new Date(d.delivery_date + 'T12:00:00'));
     d.acceptance_method = 'Online acceptance';
