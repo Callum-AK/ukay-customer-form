@@ -246,14 +246,6 @@
     <div class="card-head"><span class="num">1</span><h2 id="s1h">Your details</h2></div>
     <p class="intro">Who we're delivering to and how to get in touch.</p>
     <div class="grid">
-      <fieldset class="field c6" data-required>
-        <legend>Are you a new or existing customer?<span class="req">*</span></legend>
-        <div class="choices">
-          <label class="choice"><input type="radio" name="customer_type" value="New customer"><span>New customer</span></label>
-          <label class="choice"><input type="radio" name="customer_type" value="Existing customer"><span>Existing customer</span></label>
-        </div>
-        <p class="error-msg">Please choose one.</p>
-      </fieldset>
 
       <div class="field c6">
         <label for="full_name">Full name<span class="req">*</span></label>
@@ -627,7 +619,7 @@ const SETTINGS = {
 
   /* Submit */
   const labelFor = {
-    customer_type: 'Customer type', full_name: 'Full name', telephone: 'Telephone', alt_telephone: 'Alternative number', email: 'Email',
+    full_name: 'Full name', telephone: 'Telephone', alt_telephone: 'Alternative number', email: 'Email',
     delivery_address: 'Delivery address', billing_address: 'Billing address',
     product: 'Product', quantity_litres: 'Quantity (litres)', tank_capacity: 'Tank capacity (litres)',
     current_level: 'Current tank level', delivery_date: 'Required delivery date', priority: 'Delivery priority',
@@ -639,7 +631,7 @@ const SETTINGS = {
     signature: 'Signature (typed name)'
   };
   const groups = [
-    ['1. Customer details', ['customer_type', 'full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
+    ['1. Customer details', ['full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
     ['2. Fuel and delivery', ['product', 'quantity_litres', 'tank_capacity', 'current_level', 'delivery_date', 'priority']],
     ['3. Tank access and instructions', ['tank_location', 'tanker', 'hose_length', 'restricted_access', 'locked_gates', 'gate_details', 'call_before', 'must_be_present', 'instructions']],
     ['4. Payment', ['payment_method']],
