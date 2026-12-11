@@ -99,6 +99,8 @@
   .unit { position: relative; }
   .unit input { padding-right: 70px; }
   .unit span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: var(--bold); font-size: 13px; color: #7b8ba0; pointer-events: none; }
+  .unit.pre input { padding-right: 14px; padding-left: 34px; }
+  .unit.pre b { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); font-family: var(--bold); font-size: 16px; color: #7b8ba0; pointer-events: none; }
   input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { margin: 0; }
 
   /* Choice pills */
@@ -445,18 +447,65 @@
   <!-- 4. Payment -->
   <section class="card" id="s4" aria-labelledby="s4h">
     <div class="card-head"><span class="num">4</span><h2 id="s4h">Pricing and payment</h2></div>
-    <p class="intro">How you'd prefer to pay.</p>
+    <p class="intro">Your order value and how you're paying.</p>
     <div class="grid">
+      <div class="field c3">
+        <label for="qty_ordered">Quantity ordered<span class="req">*</span></label>
+        <div class="unit"><input type="number" id="qty_ordered" name="qty_ordered" min="1" step="1" inputmode="numeric" required><span>litres</span></div>
+        <p class="hint">Filled in from section 2.</p>
+        <p class="error-msg">Please enter the quantity ordered.</p>
+      </div>
+      <div class="field c3">
+        <label for="price_ppl">Price per litre<span class="opt">(excluding VAT)</span><span class="req">*</span></label>
+        <div class="unit"><input type="number" id="price_ppl" name="price_ppl" min="0" step="0.01" inputmode="decimal" required><span>pence</span></div>
+        <p class="error-msg">Please enter the price per litre in pence.</p>
+      </div>
+      <div class="field c3">
+        <label for="net_value">Net fuel value<span class="req">*</span></label>
+        <div class="unit pre"><b>£</b><input type="number" id="net_value" name="net_value" min="0" step="0.01" inputmode="decimal" required></div>
+        <p class="error-msg">Please enter the net fuel value.</p>
+      </div>
+      <div class="field c3">
+        <label for="delivery_charge">Delivery charge<span class="opt">(excluding VAT)</span><span class="req">*</span></label>
+        <div class="unit pre"><b>£</b><input type="number" id="delivery_charge" name="delivery_charge" min="0" step="0.01" inputmode="decimal" required data-zero></div>
+        <p class="hint">Enter 0 if there's no delivery charge.</p>
+        <p class="error-msg">Please enter the delivery charge (0 if none).</p>
+      </div>
+      <div class="field c3">
+        <label for="vat_amount">VAT<span class="req">*</span></label>
+        <div class="unit pre"><b>£</b><input type="number" id="vat_amount" name="vat_amount" min="0" step="0.01" inputmode="decimal" required data-zero></div>
+        <p class="error-msg">Please enter the VAT amount.</p>
+      </div>
+      <div class="field c3">
+        <label for="vat_rate">Applicable VAT rate<span class="req">*</span></label>
+        <div class="unit"><input type="number" id="vat_rate" name="vat_rate" min="0" step="0.1" inputmode="decimal" required data-zero><span>%</span></div>
+        <p class="error-msg">Please enter the VAT rate.</p>
+      </div>
+      <div class="field c6">
+        <label for="total_payable">Total payable<span class="opt">(including VAT)</span><span class="req">*</span></label>
+        <div class="unit pre"><b>£</b><input type="number" id="total_payable" name="total_payable" min="0" step="0.01" inputmode="decimal" required></div>
+        <p class="error-msg">Please enter the total payable.</p>
+      </div>
+
       <fieldset class="field c6" data-required>
-        <legend>Preferred payment method<span class="req">*</span></legend>
+        <legend>Payment method<span class="req">*</span></legend>
         <div class="choices">
           <label class="choice"><input type="radio" name="payment_method" value="Card"><span>Card</span></label>
-          <label class="choice"><input type="radio" name="payment_method" value="BACS"><span>BACS bank transfer</span></label>
+          <label class="choice"><input type="radio" name="payment_method" value="BACS"><span>BACS</span></label>
           <label class="choice"><input type="radio" name="payment_method" value="Credit account"><span>Credit account</span></label>
         </div>
         <p class="error-msg">Please choose a payment method.</p>
       </fieldset>
-      <div class="info c6">We'll confirm your price per litre, delivery charge, VAT and total with you before your order goes out. Please don't enter card or bank details on this form.</div>
+      <fieldset class="field c6" data-required>
+        <legend>Payment status<span class="req">*</span></legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="payment_status" value="Paid"><span>Paid</span></label>
+          <label class="choice"><input type="radio" name="payment_status" value="Pending"><span>Pending</span></label>
+          <label class="choice"><input type="radio" name="payment_status" value="Agreed credit terms"><span>Agreed credit terms</span></label>
+        </div>
+        <p class="error-msg">Please choose a payment status.</p>
+      </fieldset>
+      <div class="info c6">For your security, please don't enter card numbers or bank details on this form.</div>
     </div>
   </section>
 
@@ -561,7 +610,11 @@ const SETTINGS = {
     if (f && f.classList.contains('invalid')) validateField(e.target);
     updateProgress();
   });
+  /* Quantity ordered (section 4) follows section 2 until the customer changes it */
+  const qtyOrdered = $('#qty_ordered');
+  qtyOrdered.addEventListener('input', () => { qtyOrdered.dataset.edited = '1'; });
   form.addEventListener('input', e => {
+    if (e.target.id === 'quantity_litres' && !qtyOrdered.dataset.edited) qtyOrdered.value = e.target.value;
     const f = e.target.closest('.field');
     if (f && f.classList.contains('invalid')) validateField(e.target);
     updateProgress();
@@ -581,7 +634,7 @@ const SETTINGS = {
     const v = el.value.trim();
     if (!v) return !el.required;
     if (el.type === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-    if (el.type === 'number') return Number(v) > 0;
+    if (el.type === 'number') return 'zero' in el.dataset ? Number(v) >= 0 : Number(v) > 0;
     if (el.type === 'date') return v >= isoToday;
     if (el.dataset.type && checks[el.dataset.type]) return checks[el.dataset.type](v);
     return true;
@@ -634,7 +687,9 @@ const SETTINGS = {
     current_level: 'Current tank level', delivery_date: 'Required delivery date', priority: 'Delivery priority',
     tank_location: 'Tank location', tanker: 'Tanker size', hose_length: 'Hose length (metres)', restricted_access: 'Restricted vehicle access',
     locked_gates: 'Locked gates / access codes', gate_details: 'Gate / access details', call_before: 'Call before delivery',
-    must_be_present: 'Customer must be present', instructions: 'Additional instructions', payment_method: 'Preferred payment method',
+    must_be_present: 'Customer must be present', instructions: 'Additional instructions', payment_method: 'Payment method', payment_status: 'Payment status',
+    qty_ordered: 'Quantity ordered (litres)', price_ppl: 'Price per litre (pence, excluding VAT)', net_value: 'Net fuel value (£)',
+    delivery_charge: 'Delivery charge (£, excluding VAT)', vat: 'VAT (£) / applicable rate', total_payable: 'Total payable (£, including VAT)',
     decl_domestic: 'Declaration: domestic heating use', decl_delivery: 'Declaration: delivery info correct / tank capacity',
     decl_terms: 'Declaration: agrees to Terms and Conditions', decl_price: 'Declaration: agrees order details and price',
     signature: 'Signature (typed name)'
@@ -643,7 +698,7 @@ const SETTINGS = {
     ['1. Customer details', ['customer_type', 'full_name', 'telephone', 'alt_telephone', 'email', 'delivery_address', 'billing_address']],
     ['2. Fuel and delivery', ['product', 'quantity_litres', 'tank_capacity', 'current_level', 'delivery_date', 'priority']],
     ['3. Tank access and instructions', ['tank_location', 'tanker', 'hose_length', 'restricted_access', 'locked_gates', 'gate_details', 'call_before', 'must_be_present', 'instructions']],
-    ['4. Payment', ['payment_method']],
+    ['4. Pricing and payment', ['qty_ordered', 'price_ppl', 'net_value', 'delivery_charge', 'vat', 'total_payable', 'payment_method', 'payment_status']],
     ['5. Declaration and acceptance', ['decl_domestic', 'decl_delivery', 'decl_terms', 'decl_price', 'signature', 'acceptance_method', 'accepted_at', 'terms_version']]
   ];
   labelFor.acceptance_method = 'Acceptance method'; labelFor.accepted_at = 'Accepted (date / time)'; labelFor.terms_version = 'Terms and Conditions link / version';
@@ -655,6 +710,10 @@ const SETTINGS = {
     d.delivery_address = [d.del_line1, d.del_line2, d.del_town, d.del_county, d.del_postcode].filter(Boolean).join('\n');
     if (!d.billing_different) d.billing_address = 'Same as delivery address';
     if (d.locked_gates !== 'Yes') delete d.gate_details;
+    const gbp = v => '£' + Number(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    ['net_value', 'delivery_charge', 'total_payable'].forEach(k => { if (d[k] !== undefined) d[k] = gbp(d[k]); });
+    if (d.price_ppl !== undefined) d.price_ppl = d.price_ppl + 'p';
+    if (d.vat_amount !== undefined) d.vat = `${gbp(d.vat_amount)} / ${d.vat_rate}%`;
     if (d.delivery_date) d.delivery_date = ukDate(new Date(d.delivery_date + 'T12:00:00'));
     d.acceptance_method = 'Online acceptance';
     d.accepted_at = stamp.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'medium' });
